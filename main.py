@@ -1,3 +1,5 @@
+from url4audio import extract_audio
+
 import subprocess
 import whisper
 import os
@@ -32,7 +34,12 @@ def transcribe_audio(input_audio_path, output_text_path, language):
         f.write(text)
     print(f"识别文本已保存到 {output_text_path}")
 
-def main(input_path, output_text_path, language):
+def main(input_path, output_text_path=None, language="en"):
+    if output_text_path is None:
+    # 从右向左找到第一个点分割文件名，替换后缀为 .txt
+        base, ext = os.path.splitext(input_path)
+        output_text_path = base + ".txt"
+
     if is_video_file(input_path):
         wav_path = "temp.wav"
         try:
@@ -45,6 +52,10 @@ def main(input_path, output_text_path, language):
         transcribe_audio(input_path, output_text_path, language)
 
 if __name__ == "__main__":
-    input_file = "应届生地狱开局，35岁被疯抢.mp4"  # 可改成音频文件也可
-    output_file = "应届生地狱开局，35岁被疯抢.txt"
-    main(input_file, output_file, language="zh")
+
+    url="https://www.bilibili.com/video/BV1c8yPBsE8y/?vd_source=3b18c507ca4a2b7659c43b556a90edc8"
+    input_file = extract_audio(url)
+
+
+    # input_file = "造游戏.mp4"
+    main(input_file, language="en")
