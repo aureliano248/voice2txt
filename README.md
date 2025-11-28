@@ -1,7 +1,10 @@
 # python
-conda activate voice2txt
+`conda activate voice2txt`
 
 
 
 # Procedure
-pip install -U whisperx
+```cpp
+sss
+```
+`pip install -U whisperx`
