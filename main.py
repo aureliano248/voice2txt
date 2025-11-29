@@ -25,14 +25,28 @@ def convert_to_wav(input_video_path, output_wav_path):
     subprocess.run(command, check=True)
     print("转换完成")
 
+# def transcribe_audio(input_audio_path, output_text_path, language):
+#     model = whisper.load_model("base")
+#     result = model.transcribe(input_audio_path, language=language)
+#     text = result["text"]
+#     print("识别文本：", text)
+#     with open(output_text_path, "w", encoding="utf-8") as f:
+#         f.write(text)
+#     print(f"识别文本已保存到 {output_text_path}")
+
 def transcribe_audio(input_audio_path, output_text_path, language):
     model = whisper.load_model("base")
     result = model.transcribe(input_audio_path, language=language)
-    text = result["text"]
-    print("识别文本：", text)
+    
     with open(output_text_path, "w", encoding="utf-8") as f:
-        f.write(text)
-    print(f"识别文本已保存到 {output_text_path}")
+        for segment in result.get("segments", []):
+            start = segment["start"]
+            end = segment["end"]
+            text = segment["text"].strip()
+            line = f"[{start:.2f}s - {end:.2f}s] {text}\n"
+            f.write(line)
+            print(text, end=' ')  # 同时打印到控制台
+
 
 def main(input_path, output_text_path=None, language="en"):
     if output_text_path is None:
@@ -53,7 +67,10 @@ def main(input_path, output_text_path=None, language="en"):
 
 if __name__ == "__main__":
 
-    url="https://www.bilibili.com/video/BV1c8yPBsE8y/?vd_source=3b18c507ca4a2b7659c43b556a90edc8"
+    # url="https://www.youtube.com/watch?v=t2Qf28fAQNY"
+    url='''
+        https://www.youtube.com/watch?v=Nq-Faw_ENEQ
+    '''
     input_file = extract_audio(url)
 
 
