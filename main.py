@@ -1,8 +1,11 @@
 from url4audio import extract_audio
 
+import time
 import subprocess
 import whisper
 import os
+import argparse
+import sys
 
 VIDEO_EXTENSIONS = {".mp4", ".mkv", ".avi", ".mov", ".flv", ".wmv", ".webm"}
 
@@ -37,13 +40,19 @@ def convert_to_wav(input_video_path, output_wav_path):
 def transcribe_audio(input_audio_path, output_text_path, language):
     model = whisper.load_model("base")
     result = model.transcribe(input_audio_path, language=language)
-    
+    print("识别结果如下:")
     with open(output_text_path, "w", encoding="utf-8") as f:
         for segment in result.get("segments", []):
             start = segment["start"]
             end = segment["end"]
             text = segment["text"].strip()
-            line = f"[{start:.2f}s - {end:.2f}s] {text}\n"
+                # 转换成 00:00:00 格式
+            start_str = time.strftime("%H:%M:%S", time.gmtime(start))
+            end_str = time.strftime("%H:%M:%S", time.gmtime(end))
+
+            # line = f"[{start:.2f}s - {end:.2f}s] {text}\n"
+            
+            line = f"[{start_str} - {end_str}] {text}\n"
             f.write(line)
             print(text, end=' ')  # 同时打印到控制台
 
@@ -65,14 +74,29 @@ def main(input_path, output_text_path=None, language="en"):
     else:
         transcribe_audio(input_path, output_text_path, language)
 
+def parse_args():
+    parser = argparse.ArgumentParser(description="Audio transcriber")
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("-f", "--file", type=str, help="input local file")
+    group.add_argument("-u", "--url", type=str, help="input video/audio url")
+
+    parser.add_argument("-z", "--zh", action="store_true", help="use Chinese language model")
+    return parser.parse_args()
+
 if __name__ == "__main__":
+    args = parse_args()
 
-    # url="https://www.youtube.com/watch?v=t2Qf28fAQNY"
-    url='''
-        https://www.youtube.com/watch?v=Nq-Faw_ENEQ
-    '''
-    input_file = extract_audio(url)
+    # 设置语言
+    language = "zh" if args.zh else "en"
 
+    # 处理输入方式
+    if args.file:
+        input_file = args.file
+        print(f"使用本地文件: {input_file}")
+    elif args.url:
+        url = args.url
+        print(f"使用URL地址: {url}")
+        input_file = extract_audio(url)  # 你已有的函数
 
-    # input_file = "造游戏.mp4"
-    main(input_file, language="en")
+    # 开始执行
+    main(input_file, language=language)
