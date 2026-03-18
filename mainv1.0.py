@@ -11,8 +11,17 @@ import numpy
 import datetime
 import torch.nn
 import torch.torch_version
+import pyannote.audio.core.model
+import pyannote.audio.core.task
 
 torch.serialization.add_safe_globals([
+    # pyannote
+    pyannote.audio.core.model.Introspection,
+    pyannote.audio.core.task.Specifications,
+    pyannote.audio.core.task.Problem,
+    pyannote.audio.core.task.Resolution,
+    pyannote.audio.core.task.Scope,
+
     # Python 内建类型
     list,
     dict,
@@ -73,6 +82,22 @@ model = whisperx.load_model(
     local_files_only=True
 )
 
-audio = whisperx.load_audio("ilya.wav")
-result = model.transcribe(audio, vad_filter=False)
-print(result["text"])
+import argparse
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="WhisperX transcription")
+    parser.add_argument("-f", "--file", type=str, help="input audio file")
+    return parser.parse_args()
+
+
+def main(audio_path: str) -> None:
+    audio = whisperx.load_audio(audio_path)
+    result = model.transcribe(audio)
+    print(result["text"])
+
+
+if __name__ == "__main__":
+    args = parse_args()
+    audio_file = args.file if args.file else "downloads/Koray Kavukcuoglu： \"This Is How We Are Going to Build AGI\".mp3"
+    print(f"Transcribing: {audio_file}")
+    main(audio_file)
